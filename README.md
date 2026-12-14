@@ -110,13 +110,16 @@ curl -s https://ifconfig.me    # the home IP
 ```
 
 Or from a container, which must share the tailscale sidecar's network
-namespace so its traffic leaves through the exit node:
+namespace so its traffic leaves through the exit node. Use the Pi's **Tailscale
+IP** here, not the hostname: `tailscale up` runs before MagicDNS answers, so a
+hostname fails with *cannot resolve exit node by hostname while Tailscale is
+starting up* and the sidecar restarts in a loop.
 
 ```yaml
 services:
   tailscale:
     environment:
-      TS_EXTRA_ARGS: --exit-node=raspberry-proxy --exit-node-allow-lan-access
+      TS_EXTRA_ARGS: --exit-node=100.x.y.z --exit-node-allow-lan-access
   app:
     network_mode: "service:tailscale"
 ```
