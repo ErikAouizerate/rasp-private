@@ -83,7 +83,7 @@ The proxy only accepts connections from Tailscale IPs (`100.0.0.0/8`) — it is 
 | File | Purpose |
 |------|---------|
 | `docker-compose.yml` | Defines the two services: `tailscale` and `tinyproxy` |
-| `dockerfile` | Builds the tinyproxy image from Alpine Linux |
+| `Dockerfile` | Builds the tinyproxy image from Alpine Linux |
 | `tinyproxy.conf` | Proxy configuration: port 8888, access restricted to Tailscale IPs |
 | `.env` | Your secrets (not committed to git) |
 | `.env.example` | Template for `.env` |
