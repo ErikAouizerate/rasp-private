@@ -5,6 +5,8 @@ services:
     hostname: raspberry-proxy
     env_file:
       - .env
+    environment:
+      TS_EXTRA_ARGS: --advertise-exit-node
     volumes:
       - ./ts-state:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun

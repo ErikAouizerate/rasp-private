@@ -78,6 +78,49 @@ curl -x http://100.x.x.x:8888 https://ifconfig.me
 
 The proxy only accepts connections from Tailscale IPs (`100.0.0.0/8`) — it is not exposed to the public internet.
 
+## Exit node (optional)
+
+The node also advertises itself as an exit node, so a machine that consumes it
+routes **all** its traffic through the home connection, with no proxy setting on
+the client. That is what browser automation needs, since a browser cannot be
+relied upon to honour an HTTP proxy.
+
+The proxy stays per-application and HTTP-only; the exit node is per-machine and
+covers every protocol. Either can be used, or both.
+
+**1. Approve the node** — admin panel → *Machines* → `raspberry-proxy` →
+*Edit route settings* → tick *Use as exit node*.
+
+**2. Disable key expiry** on that machine, otherwise it silently leaves the
+tailnet once the default expiry is reached.
+
+**3. Enable IP forwarding** on the Pi. The exit node relays packets between
+`tailscale0` and `eth0`, which requires it:
+
+```bash
+sudo sysctl -w net.ipv4.ip_forward=1
+echo 'net.ipv4.ip_forward=1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+```
+
+Consume it from another tailnet machine:
+
+```bash
+sudo tailscale up --exit-node=raspberry-proxy --exit-node-allow-lan-access
+curl -s https://ifconfig.me    # the home IP
+```
+
+Or from a container, which must share the tailscale sidecar's network
+namespace so its traffic leaves through the exit node:
+
+```yaml
+services:
+  tailscale:
+    environment:
+      TS_EXTRA_ARGS: --exit-node=raspberry-proxy --exit-node-allow-lan-access
+  app:
+    network_mode: "service:tailscale"
+```
+
 ## Files
 
 | File | Purpose |
